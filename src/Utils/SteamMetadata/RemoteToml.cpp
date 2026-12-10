@@ -19,6 +19,8 @@ namespace {
     constexpr const char* kDefaultTemplates[] = {
         "https://raw.githubusercontent.com/DrxmReal/slk-steam-monitor/{channel}/{component}/{sha256}.toml",
         "https://cdn.jsdelivr.net/gh/DrxmReal/slk-steam-monitor@{channel}/{component}/{sha256}.toml",
+        "https://raw.githubusercontent.com/sowhat123ffff/steam-monitor-mirror/{channel}/{component}/{sha256}.toml",
+        "https://cdn.jsdelivr.net/gh/sowhat123ffff/steam-monitor-mirror@{channel}/{component}/{sha256}.toml",
         "https://raw.githubusercontent.com/madoiscool/steam-monitor/{channel}/{component}/{sha256}.toml",
         "https://cdn.jsdelivr.net/gh/madoiscool/steam-monitor@{channel}/{component}/{sha256}.toml",
         "https://git.lua.tools/luatools/steam-monitor/raw/branch/{channel}/{component}/{sha256}.toml",

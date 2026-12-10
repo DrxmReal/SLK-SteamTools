@@ -58,6 +58,19 @@ do {                                                              \
 #define INSTALL_HOOK_C(name)            INSTALL_HOOK(client_hModule, name)
 #define INSTALL_HOOK_U(name)            INSTALL_HOOK(ui_hModule, name)
 
+#define INSTALL_HOOK_OPTIONAL(module, name)                           \
+do {                                                                  \
+    void* _p_ = PatternLoader::FindPatternOptional(module, #name);    \
+    if (_p_) {                                                        \
+        o##name = (name##_t)_p_;                                      \
+        if (!OSTPlatform::Detour::Attach(reinterpret_cast<void**>(&o##name), reinterpret_cast<void*>(hk##name))) { \
+            _ost_detour_transaction_ok_ = false;                      \
+        }                                                             \
+    }                                                                 \
+} while (0)
+
+#define INSTALL_HOOK_C_OPTIONAL(name)   INSTALL_HOOK_OPTIONAL(client_hModule, name)
+
 // ── uninstall ───────────────────────────────────────────────────
 // Call between UNHOOK_BEGIN / UNHOOK_END.
 #define UNINSTALL_HOOK(name)                                          \

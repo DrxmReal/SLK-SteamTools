@@ -85,6 +85,14 @@ namespace {
                                     a8, a9, a10, a11);
     }
 
+    // Newer Steam builds replaced BuildSpawnEnvBlock with BuildSpawnEnvBlockWithOptions.
+    HOOK_FUNC(BuildSpawnEnvBlockWithOptions, int64,
+              void* pThis, void* pOptions, void* env, void* a4,
+              void* a5, void* a6, void* a7, void* a8)
+    {
+        return oBuildSpawnEnvBlockWithOptions(pThis, pOptions, env, a4, a5, a6, a7, a8);
+    }
+
     // CAppInfoCache::GetOrAddAppData
     // The injected package keeps Lua-provided ids in PackageInfo::AppIdVec.
     // Some of those ids can actually be depot ids, but we cannot trust the
@@ -118,7 +126,14 @@ namespace Hooks_Misc {
         ARM_INT3_C(SpawnProcess, true, &OnSpawnProcessHit, nullptr);
 
         HOOK_BEGIN();
-        INSTALL_HOOK_C(BuildSpawnEnvBlock);
+        if (PatternLoader::FindPatternOptional(client_hModule, "BuildSpawnEnvBlock")) {
+            INSTALL_HOOK_C(BuildSpawnEnvBlock);
+        } else if (PatternLoader::FindPatternOptional(client_hModule, "BuildSpawnEnvBlockWithOptions")) {
+            INSTALL_HOOK_C(BuildSpawnEnvBlockWithOptions);
+        } else {
+            // Neither variant present — surface the standard missing-function diagnostic.
+            PatternLoader::FindPattern(client_hModule, "BuildSpawnEnvBlockWithOptions");
+        }
         INSTALL_HOOK_C(OptedInMask);
         // INSTALL_HOOK_C(GetOrAddAppData);
         HOOK_END();
@@ -127,6 +142,7 @@ namespace Hooks_Misc {
     void Uninstall() {
         UNHOOK_BEGIN();
         UNINSTALL_HOOK(BuildSpawnEnvBlock);
+        UNINSTALL_HOOK(BuildSpawnEnvBlockWithOptions);
         UNINSTALL_HOOK(OptedInMask);
         // UNINSTALL_HOOK(GetOrAddAppData);
         UNHOOK_END();
