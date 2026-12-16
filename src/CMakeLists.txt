@@ -148,6 +148,7 @@ add_library(OpenSteamTool SHARED
     Hook/Hooks_Manifest.cpp
     Hook/Hooks_Misc.cpp
     Hook/Hooks_NetPacket.cpp
+    Hook/Hooks_NetProxy.cpp
     Hook/PendingAPICalls.cpp
     Hook/Hooks_SteamUI.cpp
     Hook/Hooks_Package.cpp
@@ -171,6 +172,7 @@ target_link_libraries(OpenSteamTool PRIVATE
     tomlplusplus::tomlplusplus
     $<$<CONFIG:Debug>:spdlog::spdlog>
     Shell32
+    Ws2_32
 )
 
 # Logging is compiled in only for Debug; Release reduces LOG_* to no-ops.

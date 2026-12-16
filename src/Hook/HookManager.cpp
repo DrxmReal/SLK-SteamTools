@@ -6,6 +6,7 @@
 #include "Hooks_Manifest.h"
 #include "Hooks_Misc.h"
 #include "Hooks_NetPacket.h"
+#include "Hooks_NetProxy.h"
 #include "Hooks_Package.h"
 #include "Hooks_SteamUI.h"
 #include "Utils/HookSupport/VehCommon.h"
@@ -31,6 +32,7 @@ namespace SteamClient {
         Hooks_Manifest::Install();
         Hooks_Misc::Install();
         Hooks_NetPacket::Install();
+        Hooks_NetProxy::Install();
         Hooks_Package::Install();
     }
 
@@ -42,6 +44,7 @@ namespace SteamClient {
         Hooks_Manifest::Uninstall();
         Hooks_Misc::Uninstall();
         Hooks_NetPacket::Uninstall();
+        Hooks_NetProxy::Uninstall();
         Hooks_Package::Uninstall();
         VehCommon::DisarmAll();
         VehCommon::RemoveHandler();
