@@ -112,17 +112,38 @@
 // LoadLibraryA itself guarantees that OpenSteamTool.dll's DllMain
 // runs at most once per process, so multiple hijack DLLs can safely
 // call this without additional synchronisation.
-BOOL OpenSteamToolLoad()
+// Never fail DllMain even if OpenSteamTool.dll is missing or blocked by AV —
+// returning FALSE here aborts steamui.dll loading ("Failed to load steamui.dll").
+void OpenSteamToolLoad(HMODULE hSelf)
 {
-    char exePath[MAX_PATH];
+    char exePath[MAX_PATH] = {};
     if (GetModuleFileNameA(NULL, exePath, MAX_PATH))
     {
         const char* exeName = strrchr(exePath, '\\');
         exeName = exeName ? exeName + 1 : exePath;
         if (_stricmp(exeName, "steam.exe") != 0)
-            return TRUE;   // not Steam — let the proxy load, but don't inject
+            return;
     }
-    return LoadLibraryA("OpenSteamTool.dll") != NULL;
+
+    char dllPath[MAX_PATH] = {};
+    if (hSelf && GetModuleFileNameA(hSelf, dllPath, MAX_PATH))
+    {
+        char* slash = strrchr(dllPath, '\\');
+        if (slash)
+        {
+            *(slash + 1) = '\0';
+            if (strlen(dllPath) + strlen("OpenSteamTool.dll") + 1 < MAX_PATH)
+            {
+                strcat_s(dllPath, MAX_PATH, "OpenSteamTool.dll");
+                if (GetFileAttributesA(dllPath) != INVALID_FILE_ATTRIBUTES)
+                {
+                    LoadLibraryA(dllPath);
+                    return;
+                }
+            }
+        }
+    }
+    LoadLibraryA("OpenSteamTool.dll");
 }
 
 
@@ -133,8 +154,7 @@ BOOL APIENTRY DllMain(HMODULE hModule, DWORD dwReason, PVOID pvReserved)
     case DLL_PROCESS_ATTACH:
         {
             DisableThreadLibraryCalls(hModule);
-            if ( !OpenSteamToolLoad() )
-                return FALSE;
+            OpenSteamToolLoad(hModule);
             break;
         }
     case DLL_THREAD_ATTACH:
