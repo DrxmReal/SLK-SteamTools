@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(OpenSteamTool VERSION 1.0.8 LANGUAGES C CXX)
+project(OpenSteamTool VERSION 1.0.9 LANGUAGES C CXX ASM_MASM)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -225,6 +225,8 @@ endif()
 # ---------------------------------------------------------------------------
 add_library(dwmapi SHARED
     dwmapi/dwmapi.cpp
+    dwmapi/dwmapi_thunks.asm
+    dwmapi/dwmapi.def
 )
 
 # ---------------------------------------------------------------------------
